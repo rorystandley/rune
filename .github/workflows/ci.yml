@@ -67,6 +67,15 @@ jobs:
           git diff --exit-code app/lib/app_version.g.dart \
             || { echo "::error::app/lib/app_version.g.dart is stale — run: dart run tool/gen_app_version.dart"; exit 1; }
 
+      # F-Droid builds with `flutter pub get --enforce-lockfile`. A plain
+      # `flutter pub get` rewrites app/pubspec.lock when this Flutter would
+      # resolve different versions, so the check has to run first — before any
+      # step that resolves app dependencies. packages/notes_core has no
+      # committed lockfile and is intentionally not checked.
+      - name: App — enforce lockfile
+        working-directory: app
+        run: flutter pub get --enforce-lockfile
+
       - name: App — get dependencies
         working-directory: app
         run: flutter pub get
