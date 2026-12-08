@@ -10,10 +10,10 @@
 // ignore_for_file: unnecessary_nullable_for_final_variable_declarations
 
 /// Semantic version, e.g. "0.3.0".
-const String kAppVersion = '0.5.7';
+const String kAppVersion = '0.5.8';
 
 /// Build number (the `+N` suffix), or null when the pubspec has none.
-const String? kAppBuildNumber = '15';
+const String? kAppBuildNumber = '16';
 
 /// Human-readable version shown in Settings, e.g. "0.3.0 (build 3)".
-const String kAppVersionDisplay = '0.5.7 (build 15)';
+const String kAppVersionDisplay = '0.5.8 (build 16)';

@@ -189,6 +189,16 @@ production instead of internal, change the `Publish to Google Play` step's
 `--track` to `production` and `--release_status` to `draft` (review in the console
 before going live).
 
+Pushing a `vX.Y.Z` tag is also what F-Droid's update check watches. The
+fdroiddata recipe for `co.rorystandley.rune` sets `UpdateCheckMode: Tags` to
+`^v[0-9]+\.[0-9]+\.[0-9]+$` and `AutoUpdateMode: Version`, so that tag is what
+queues the next F-Droid build. F-Droid compiles from the tag; it does not ship
+the Play bundle. Its per-ABI version codes are the pubspec build number times
+10, plus 1 (armeabi-v7a), 2 (arm64-v8a) or 3 (x86_64), which is why each
+release needs a changelog at
+`fastlane/metadata/android/en-US/changelogs/<code>.txt` for the base code and
+for those three codes.
+
 ### macOS (Developer ID signing + notarization) — 5 secrets
 
 Signs `Rune.app` with a Developer ID Application cert + hardened runtime, then

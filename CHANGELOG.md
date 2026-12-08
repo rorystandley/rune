@@ -6,12 +6,29 @@ All notable changes to Rune are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-12-08
+
 ### Fixed
 
 - Locking stays locked. The lock button, the inactivity timer, and sending
   the app to the background no longer drop back into the notes when platform
   unlock is enabled. Android asks for biometrics on every read of the cached
-  key. Opening the app can still offer platform unlock automatically.
+  key. Opening the app can still offer platform unlock automatically. (#114, #116)
+
+### Security
+
+- A save or passphrase change that is still running when the vault locks can no
+  longer put a decrypted note or the data key back into memory.
+- Closing the voice-note sheet, or locking the vault, now stops the microphone
+  and deletes the temporary recording unless "Keep audio recording" is on. The
+  first unlock after updating keeps any recordings already there; after that,
+  other leftover temporary audio is removed on unlock.
+
+### Changed
+
+- Updated `cupertino_icons` to 2.0.0 and `share_plus` to 13.3.1. The app
+  lockfile also moved `matcher` to 0.12.20, `meta` to 1.19.0, `test_api` to
+  0.7.12, and `vector_math` to 2.4.3.
 
 ## [0.5.7] - 2026-10-04
 
@@ -228,7 +245,9 @@ export behind an explicit warning), and local voice-note recording. Fully
 offline — no network, no telemetry, no accounts. On-device transcription
 shipped as a clearly-labelled stub. Not yet audited.
 
-[Unreleased]: https://github.com/rorystandley/rune/compare/v0.5.6...HEAD
+[Unreleased]: https://github.com/rorystandley/rune/compare/v0.5.8...HEAD
+[0.5.8]: https://github.com/rorystandley/rune/compare/v0.5.7...v0.5.8
+[0.5.7]: https://github.com/rorystandley/rune/compare/v0.5.6...v0.5.7
 [0.5.6]: https://github.com/rorystandley/rune/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/rorystandley/rune/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/rorystandley/rune/compare/v0.5.3...v0.5.4
