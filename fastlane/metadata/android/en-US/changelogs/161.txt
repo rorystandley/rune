@@ -1,0 +1,3 @@
+Locking now stays locked: the lock button, the inactivity timer and sending the app to the background no longer drop back into your notes when platform unlock is on. A save in progress can't bring notes back into memory after you lock, and closing the voice-note sheet or locking removes temporary audio unless "Keep audio recording" is on and transcription finishes.
+
+Still fully offline: no network, no telemetry, no accounts. Not yet audited.
