@@ -20,15 +20,14 @@ All notable changes to Rune are documented here. The format is based on
 - A save or passphrase change that is still running when the vault locks can no
   longer put a decrypted note or the data key back into memory.
 - Closing the voice-note sheet, or locking the vault, now stops the microphone
-  and deletes the temporary recording unless "Keep audio recording" is on. The
-  first unlock after updating keeps any recordings already there; after that,
-  other leftover temporary audio is removed on unlock.
+  and deletes the temporary recording. The recording is kept only when "Keep
+  audio recording" is on and transcription finishes. The first unlock after
+  updating keeps any recordings already there; after that, other leftover
+  temporary audio is removed on unlock.
 
 ### Changed
 
-- Updated `cupertino_icons` to 2.0.0 and `share_plus` to 13.3.1. The app
-  lockfile also moved `matcher` to 0.12.20, `meta` to 1.19.0, `test_api` to
-  0.7.12, and `vector_math` to 2.4.3.
+- Updated `cupertino_icons` to 2.0.0 and `share_plus` to 13.3.1.
 
 ## [0.5.7] - 2026-10-04
 
