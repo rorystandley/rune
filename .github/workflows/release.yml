@@ -120,6 +120,16 @@ jobs:
             echo "no keystore secret; using debug signing (test artifact only)"
           fi
 
+      # F-Droid builds the Android tag with `flutter pub get
+      # --enforce-lockfile`. Check the committed app lockfile before any step
+      # that resolves dependencies (including "Get dependencies" below and the
+      # pub get inside the Android build), so a lockfile this Flutter would
+      # rewrite fails the release. Other targets are unchanged.
+      - name: Enforce app lockfile
+        if: matrix.target == 'android'
+        shell: bash
+        run: flutter pub get --enforce-lockfile
+
       - name: Get dependencies
         shell: bash
         run: flutter pub get
