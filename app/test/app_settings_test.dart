@@ -47,4 +47,37 @@ void main() {
     expect(next.themeMode, ThemeMode.light);
     expect(next.textScale, 1.15);
   });
+
+  test('age-signal fields are omitted until a request is recorded', () {
+    const s = AppSettings();
+    expect(s.toJson().containsKey('ageSignalRequested'), isFalse);
+    expect(s.toJson().containsKey('ageSignalRequestedOn'), isFalse);
+    expect(s.ageSignalRequested, isFalse);
+    expect(s.ageSignalRequestedOn, isNull);
+  });
+
+  test('recorded age-signal fields round-trip at day precision', () {
+    const s = AppSettings(
+      ageSignalRequested: true,
+      ageSignalRequestedOn: '2026-12-28',
+    );
+    final json = s.toJson();
+    expect(json['ageSignalRequested'], isTrue);
+    expect(json['ageSignalRequestedOn'], '2026-12-28');
+    expect(json.containsKey('lowerBound'), isFalse);
+    expect(json.containsKey('upperBound'), isFalse);
+    final restored = AppSettings.fromJson(json);
+    expect(restored.ageSignalRequested, isTrue);
+    expect(restored.ageSignalRequestedOn, '2026-12-28');
+  });
+
+  test('copyWith preserves recorded age-signal fields', () {
+    const s = AppSettings(
+      ageSignalRequested: true,
+      ageSignalRequestedOn: '2026-12-28',
+    );
+    final next = s.copyWith(autoLockMinutes: 15);
+    expect(next.ageSignalRequested, isTrue);
+    expect(next.ageSignalRequestedOn, '2026-12-28');
+  });
 }

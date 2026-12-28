@@ -19,6 +19,8 @@ class AppSettings {
     this.biometricUnlockVaultBinding,
     this.themeMode = ThemeMode.system,
     this.textScale = 1.0,
+    this.ageSignalRequested = false,
+    this.ageSignalRequestedOn,
   });
 
   /// Bounds for the in-app reading text size. Kept modest so the layout stays
@@ -49,6 +51,16 @@ class AppSettings {
   /// [minTextScale]..[maxTextScale]. 1.0 is the default size.
   final double textScale;
 
+  /// True after this install has completed an age-signal request.
+  ///
+  /// Stores only that a request was made. No age bracket, bounds, birth date,
+  /// declaration source, or share/decline outcome is kept.
+  final bool ageSignalRequested;
+
+  /// Day the request was recorded, as `YYYY-MM-DD`. Null until a request
+  /// has been recorded. Day precision only.
+  final String? ageSignalRequestedOn;
+
   AppSettings copyWith({
     int? autoLockMinutes,
     bool? lockOnBackground,
@@ -57,6 +69,8 @@ class AppSettings {
     Object? biometricUnlockVaultBinding = _unchanged,
     ThemeMode? themeMode,
     double? textScale,
+    bool? ageSignalRequested,
+    Object? ageSignalRequestedOn = _unchanged,
   }) => AppSettings(
     autoLockMinutes: autoLockMinutes ?? this.autoLockMinutes,
     lockOnBackground: lockOnBackground ?? this.lockOnBackground,
@@ -71,17 +85,31 @@ class AppSettings {
     textScale: textScale == null
         ? this.textScale
         : textScale.clamp(minTextScale, maxTextScale),
+    ageSignalRequested: ageSignalRequested ?? this.ageSignalRequested,
+    ageSignalRequestedOn: identical(ageSignalRequestedOn, _unchanged)
+        ? this.ageSignalRequestedOn
+        : ageSignalRequestedOn as String?,
   );
 
-  Map<String, dynamic> toJson() => {
-    'autoLockMinutes': autoLockMinutes,
-    'lockOnBackground': lockOnBackground,
-    'keepAudioByDefault': keepAudioByDefault,
-    'biometricUnlockEnabled': biometricUnlockEnabled,
-    'biometricUnlockVaultBinding': biometricUnlockVaultBinding,
-    'themeMode': themeMode.name,
-    'textScale': textScale,
-  };
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{
+      'autoLockMinutes': autoLockMinutes,
+      'lockOnBackground': lockOnBackground,
+      'keepAudioByDefault': keepAudioByDefault,
+      'biometricUnlockEnabled': biometricUnlockEnabled,
+      'biometricUnlockVaultBinding': biometricUnlockVaultBinding,
+      'themeMode': themeMode.name,
+      'textScale': textScale,
+    };
+    // Written only after a completed request, and only these two keys.
+    if (ageSignalRequested) {
+      json['ageSignalRequested'] = true;
+      if (ageSignalRequestedOn != null) {
+        json['ageSignalRequestedOn'] = ageSignalRequestedOn;
+      }
+    }
+    return json;
+  }
 
   factory AppSettings.fromJson(Map<String, dynamic> json) => AppSettings(
     autoLockMinutes: (json['autoLockMinutes'] as int?) ?? 5,
@@ -94,6 +122,8 @@ class AppSettings {
       minTextScale,
       maxTextScale,
     ),
+    ageSignalRequested: json['ageSignalRequested'] == true,
+    ageSignalRequestedOn: _ageSignalDay(json['ageSignalRequestedOn']),
   );
 
   static ThemeMode _themeModeFromName(String? name) {
@@ -101,6 +131,14 @@ class AppSettings {
       if (mode.name == name) return mode;
     }
     return ThemeMode.system;
+  }
+
+  static final RegExp _dayPattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  static String? _ageSignalDay(Object? value) {
+    if (value is! String) return null;
+    if (!_dayPattern.hasMatch(value)) return null;
+    return value;
   }
 }
 
@@ -125,6 +163,18 @@ class SettingsStore {
 
   Future<void> save(AppSettings settings) async {
     await file.parent.create(recursive: true);
-    await file.writeAsString(jsonEncode(settings.toJson()), flush: true);
+    // A concurrent preference write must not drop a request that was already
+    // recorded. The two age-signal keys are the only extra fields allowed.
+    var toWrite = settings;
+    if (!settings.ageSignalRequested) {
+      final existing = await load();
+      if (existing.ageSignalRequested) {
+        toWrite = settings.copyWith(
+          ageSignalRequested: true,
+          ageSignalRequestedOn: existing.ageSignalRequestedOn,
+        );
+      }
+    }
+    await file.writeAsString(jsonEncode(toWrite.toJson()), flush: true);
   }
 }

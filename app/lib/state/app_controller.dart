@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:notes_core/notes_core.dart';
 
+import '../platform/age_signal_flow.dart';
 import '../platform/audio_recorder.dart';
 import '../platform/biometric_unlock_store.dart';
 import 'app_settings.dart';
@@ -32,8 +33,15 @@ class AppController extends ChangeNotifier {
     // what the constructor body below resolves `store` to.
     VaultStore? initialStore,
     this.createKdfParams, // test seam: cheap params in tests, null = production
+    AgeSignalFlow? ageSignalFlow,
   }) : biometricUnlockStore =
            biometricUnlockStore ?? const DisabledBiometricUnlockStore(),
+       ageSignalFlow =
+           ageSignalFlow ??
+           AgeSignalFlow(
+             api: const DeclaredAgeRangeApi(),
+             settingsStore: settingsStore,
+           ),
        store = initialStore ?? FileVaultStore(vaultDir) {
     final c = crypto ?? CryptoService();
     vault = VaultService(store: store, crypto: c);
@@ -62,6 +70,7 @@ class AppController extends ChangeNotifier {
   final AudioRecorderPort recorder;
   final BiometricUnlockStore biometricUnlockStore;
   final KdfParams? createKdfParams;
+  final AgeSignalFlow ageSignalFlow;
 
   late final VaultStore store;
   late final VaultService vault;
@@ -233,6 +242,24 @@ class AppController extends ChangeNotifier {
     _phase = AppPhase.unlocked;
     _resetAutoLock();
     notifyListeners();
+    // After notes are available. Never awaited: a hanging or failing age
+    // request must not delay unlock or creation.
+    unawaited(_requestAgeSignalAfterUnlock());
+  }
+
+  Future<void> _requestAgeSignalAfterUnlock() async {
+    try {
+      await ageSignalFlow.runAfterUnlock();
+      final loaded = await settingsStore.load();
+      if (loaded.ageSignalRequested && !_settings.ageSignalRequested) {
+        _settings = _settings.copyWith(
+          ageSignalRequested: true,
+          ageSignalRequestedOn: loaded.ageSignalRequestedOn,
+        );
+      }
+    } catch (_) {
+      // Unlock already completed. A failed request records nothing.
+    }
   }
 
   /// Stops the microphone if it is still running and deletes that capture.

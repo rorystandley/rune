@@ -250,11 +250,10 @@ void main() {
       expect(swiftSource.contains('["outcome": "requested"]'), isTrue);
     });
 
-    test('app launch and unlock paths do not call the age-range bridge', () {
+    test('launch and unlock screens do not call the age-range bridge', () {
       const launchFiles = <String>[
         'lib/main.dart',
         'lib/app.dart',
-        'lib/state/app_controller.dart',
         'lib/ui/screens/unlock_screen.dart',
         'lib/ui/screens/create_vault_screen.dart',
         'lib/ui/screens/home_screen.dart',
@@ -271,7 +270,29 @@ void main() {
           isFalse,
           reason: '$path must not call the age-range bridge',
         );
+        expect(
+          source.contains('AgeSignalFlow'),
+          isFalse,
+          reason: '$path must not start the age-signal flow',
+        );
       }
+
+      final controller = File(
+        'lib/state/app_controller.dart',
+      ).readAsStringSync();
+      expect(
+        controller.contains('unawaited(_requestAgeSignalAfterUnlock())'),
+        isTrue,
+        reason: 'unlock must not await the age-signal flow',
+      );
+      expect(controller.contains('Future<void> init()'), isTrue);
+      final initStart = controller.indexOf('Future<void> init()');
+      final initEnd = controller.indexOf(
+        '// ---------------------------------------------------------------- vault ---',
+      );
+      final initBody = controller.substring(initStart, initEnd);
+      expect(initBody.contains('ageSignal'), isFalse);
+      expect(initBody.contains('AgeSignal'), isFalse);
     });
 
     test('the debug hook is a no-op in release builds', () async {
