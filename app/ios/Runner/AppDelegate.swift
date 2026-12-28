@@ -12,5 +12,10 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Registers the channel only. The Declared Age Range API is not called
+    // on launch or unlock in this slice.
+    DeclaredAgeRangeBridge.register(
+      messenger: engineBridge.applicationRegistrar.messenger()
+    )
   }
 }
