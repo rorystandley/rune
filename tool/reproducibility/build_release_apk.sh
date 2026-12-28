@@ -41,11 +41,12 @@ flutter --version
 flutter clean
 flutter pub get
 "$SCRIPT_DIR/prepare_android_reproducible_build.sh" "$APP_DIR"
-flutter build apk --release \
+# The published / F-Droid APK is the Google-free fdroid flavor.
+flutter build apk --release --flavor fdroid \
   --android-project-arg=filesystem-roots="$APP_DIR" \
   --android-project-arg=filesystem-scheme=org-dartlang-root
 
-SRC="$APP_DIR/build/app/outputs/flutter-apk/app-release.apk"
+SRC="$APP_DIR/build/app/outputs/flutter-apk/app-fdroid-release.apk"
 mkdir -p "$(dirname "$OUT")"
 SRC_ABS="$(cd "$(dirname "$SRC")" && pwd -P)/$(basename "$SRC")"
 OUT_ABS="$(cd "$(dirname "$OUT")" && pwd -P)/$(basename "$OUT")"

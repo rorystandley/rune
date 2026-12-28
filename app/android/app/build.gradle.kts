@@ -58,6 +58,21 @@ android {
         includeInBundle = false
     }
 
+    // Two store flavors. `play` is the Google Play build and is the only
+    // flavor that depends on the Play Age Signals library. `fdroid` is the
+    // F-Droid / GitHub APK build and stays free of Google Play libraries.
+    // Same applicationId on both so the installed package stays
+    // co.rorystandley.rune.
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+        }
+        create("fdroid") {
+            dimension = "store"
+        }
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "co.rorystandley.rune"
@@ -156,4 +171,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Official Play Age Signals artifact (Google Maven, current stable 0.0.6).
+    // Flavor-scoped so the fdroid variant never resolves this library or its
+    // com.google.android.play transitive classes.
+    "playImplementation"("com.google.android.play:age-signals:0.0.6")
 }

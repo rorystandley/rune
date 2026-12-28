@@ -39,7 +39,7 @@ class AppController extends ChangeNotifier {
        ageSignalFlow =
            ageSignalFlow ??
            AgeSignalFlow(
-             api: const DeclaredAgeRangeApi(),
+             api: defaultAgeSignalApi(),
              settingsStore: settingsStore,
            ),
        store = initialStore ?? FileVaultStore(vaultDir) {

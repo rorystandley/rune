@@ -142,12 +142,14 @@ jobs:
         # `reproducibility` workflow; see RELEASE.md and docs/reproducibility.md.
         run: |
           mkdir -p dist
+          # GitHub Release APK is the Google-free fdroid flavor. Play upload
+          # is the play flavor app bundle.
           ../tool/reproducibility/build_release_apk.sh dist/rune-android.apk
           APP_DIR="$(pwd -P)"
-          flutter build appbundle --release \
+          flutter build appbundle --release --flavor play \
             --android-project-arg=filesystem-roots="$APP_DIR" \
             --android-project-arg=filesystem-scheme=org-dartlang-root
-          cp build/app/outputs/bundle/release/app-release.aab dist/rune-android.aab
+          cp build/app/outputs/bundle/playRelease/app-play-release.aab dist/rune-android.aab
 
       # Optional: publish the signed AAB to Google Play. Gated on the
       # PLAY_SERVICE_ACCOUNT_JSON secret (a Play Console service-account key) and
