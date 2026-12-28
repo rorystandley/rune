@@ -6,6 +6,18 @@ All notable changes to Rune are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- After vault create or unlock, Rune may ask once for an age signal and
+  discards the answer. On iOS 26.2 and later the request runs only when iOS
+  reports a region that requires age assurance (Declared Age Range, age gates
+  13, 16, and 18). The Google Play build asks Play Age Signals. The F-Droid
+  build and the GitHub Release APK include no Google Play libraries and do
+  not ask. macOS, Linux, and Windows do not ask. Rune keeps only that it
+  asked and the date (`ageSignalRequested`, `ageSignalRequestedOn`). Nothing
+  about age is stored, logged, or sent. Declining changes nothing in the
+  app. (#124, #126, #127, #128)
+
 ## [0.5.8] - 2026-12-08
 
 ### Fixed

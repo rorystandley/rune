@@ -6,7 +6,7 @@ Plain English. No lawyer-speak, no weasel words.
 
 - Your notes stay **on your device**.
 - Your notes are **encrypted** with a passphrase only you know.
-- The app makes **no network connections** in normal use.
+- The app makes **no network connections** of its own in normal use.
 - There is **no account**, **no cloud**, **no sign-up**, **no email**.
 - There is **no telemetry**, **no analytics**, **no crash reporting**, **no
   tracking**, and **no advertising** — none, not "anonymised", not "aggregated".
@@ -20,16 +20,52 @@ Plain English. No lawyer-speak, no weasel words.
 | Your passphrase | Only in your memory while you type it | Never stored; not recoverable |
 | Encryption keys | In device RAM only while unlocked | Wiped (best effort) on lock |
 | Auto-lock setting & toggles | `settings.json` on device | Stored in clear — contains no secrets |
+| `ageSignalRequested` (bool) | `settings.json` on device | Stored in clear. Written only after a completed request on iOS or the Google Play build. Records only that a request was made. Stores no age bracket, bounds, birth date, declaration source, or outcome. |
+| `ageSignalRequestedOn` (date, day precision `YYYY-MM-DD`) | `settings.json` on device | Stored in clear. Written only after a completed request on iOS or the Google Play build. Day precision only. Stores no age bracket, bounds, birth date, declaration source, or outcome. |
 | Voice recordings | Temp folder on device | Deleted after transcription by default |
 | Deleted notes | This device only, up to 30 days | Still encrypted; purged permanently after the window |
 | Exports you create | Where you save them | Encrypted backup = safe; plaintext = **not** safe |
 
+## Age request
+
+Some platforms can show a system age-sharing prompt. Where Rune asks, it asks
+once, throws the answer away, and never changes what the app does based on
+age. Declining changes nothing in the app.
+
+Nothing about age is ever stored, logged, or sent anywhere. Declining changes
+nothing in the app.
+
+- **iOS 26 and later.** After you create or unlock a vault, when iOS reports
+  that this device is in a region that requires age assurance
+  (`isEligibleForAgeFeatures`, iOS 26.2 and later), Rune calls Apple's
+  Declared Age Range API once, with age gates 13, 16, and 18. The answer is
+  discarded. Rune keeps only that it asked and the date. Below iOS 26, on
+  iOS 26.0 or 26.1, or when iOS reports the device is not eligible, nothing
+  is asked or recorded.
+- **Google Play build (`play` flavor).** After you create or unlock a vault,
+  Rune asks Google Play's Play Age Signals API once. The answer is discarded.
+  Rune keeps only that it asked and the date. Rune adds no network code of
+  its own; the Play library talks only to Google Play on the device. Rune
+  never opens the Play Store and never prompts you to change age information.
+- **F-Droid build (`fdroid` flavor, and the GitHub Release APK).** This build
+  includes no Google Play libraries and makes no age request. F-Droid
+  provides no age signal, and many F-Droid devices have no Google services,
+  so there is nothing to ask.
+- **macOS, Linux, and Windows.** No age request.
+
+If a request fails, nothing is recorded. Once a request has completed, Rune
+does not ask again on that install.
+
 ## Network
 
-The app contains **no networking code** and requires no network permission to
-create, edit, search, read, or transcribe notes. If you put this device in
-airplane mode, everything still works. If anything ever tries to make a network
-call, that is a bug — report it.
+Rune contains **no networking code of its own** and requires no network
+permission to create, edit, search, read, or transcribe notes. If you put this
+device in airplane mode, notes still work. If Rune itself ever tries to make a
+network call, that is a bug — report it.
+
+The Google Play build includes Google's Play Age Signals library. That library
+talks only to Google Play on the device when Rune asks for an age signal (see
+Age request above). Notes never leave the device.
 
 (For transparency: the **Flutter developer tooling** used to build the app has
 its own usage analytics, which were turned off during development with
