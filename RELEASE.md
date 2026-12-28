@@ -83,10 +83,22 @@ same as Android.
 
 Requires a Play Console account ($25 once).
 
+Android builds use two Gradle product flavors:
+
+- **`play`** — Google Play. Depends on the Play Age Signals library. After
+  vault create/unlock the Play build asks once and discards the response.
+- **`fdroid`** — F-Droid and the GitHub Release APK. No Google Play libraries.
+  The age-signal channel reports unsupported and does nothing.
+
+F-Droid must build the **`fdroid`** flavor (`flutter build apk --flavor fdroid`,
+or the equivalent Gradle `assembleFdroidRelease`). Play uploads use
+**`play`** (`flutter build appbundle --flavor play`).
+
 1. Generate an upload keystore and create `app/android/key.properties` from
    `key.properties.example` (both are git-ignored). **Back up the keystore** —
    losing it blocks future updates.
-2. `flutter build appbundle` → upload `build/app/outputs/bundle/release/*.aab`.
+2. `flutter build appbundle --flavor play` → upload
+   `build/app/outputs/bundle/playRelease/app-play-release.aab`.
 3. Play uses Play App Signing; your key is the upload key.
 4. Listing: screenshots, feature graphic, description, **Data safety** form
    (no data collected/shared), content rating questionnaire.
@@ -192,8 +204,10 @@ before going live).
 Pushing a `vX.Y.Z` tag is also what F-Droid's update check watches. The
 fdroiddata recipe for `co.rorystandley.rune` sets `UpdateCheckMode: Tags` to
 `^v[0-9]+\.[0-9]+\.[0-9]+$` and `AutoUpdateMode: Version`, so that tag is what
-queues the next F-Droid build. F-Droid compiles from the tag; it does not ship
-the Play bundle. Its per-ABI version codes are the pubspec build number times
+queues the next F-Droid build. F-Droid compiles from the tag with the
+**`fdroid`** flavor; it does not ship the Play bundle. After this flavor split
+lands, the recipe's build line needs `--flavor fdroid` (or
+`assembleFdroidRelease`). Its per-ABI version codes are the pubspec build number times
 10, plus 1 (armeabi-v7a), 2 (arm64-v8a) or 3 (x86_64), which is why each
 release needs a changelog at
 `fastlane/metadata/android/en-US/changelogs/<code>.txt` for the base code and

@@ -1,10 +1,14 @@
+import 'package:flutter/foundation.dart';
+
 import '../state/app_settings.dart';
+import 'android_age_signal.dart';
 import 'declared_age_range.dart';
 
 /// Platform calls used by [AgeSignalFlow].
 ///
-/// iOS uses [DeclaredAgeRangeBridge]. Other platforms report the API as
-/// missing. No age data crosses this interface.
+/// iOS uses [DeclaredAgeRangeBridge]. Android uses [AndroidAgeSignalBridge]
+/// (`play` asks once; `fdroid` reports the API as missing). Other platforms
+/// report the API as missing. No age data crosses this interface.
 abstract class AgeSignalApi {
   Future<bool> isApiAvailable();
 
@@ -28,6 +32,35 @@ class DeclaredAgeRangeApi implements AgeSignalApi {
 
   @override
   Future<DeclaredAgeRangeOutcome> requestAgeRange() => bridge.requestAgeRange();
+}
+
+/// Adapts the Android age-signal bridge to [AgeSignalApi].
+class AndroidAgeSignalApi implements AgeSignalApi {
+  const AndroidAgeSignalApi([this.bridge = const AndroidAgeSignalBridge()]);
+
+  final AndroidAgeSignalBridge bridge;
+
+  @override
+  Future<bool> isApiAvailable() => bridge.isApiAvailable();
+
+  @override
+  Future<DeclaredAgeRangeEligibility> checkEligibility() =>
+      bridge.checkEligibility();
+
+  @override
+  Future<DeclaredAgeRangeOutcome> requestAgeRange() => bridge.requestAgeRange();
+}
+
+/// Platform API used after unlock. iOS and Android share [AgeSignalFlow].
+AgeSignalApi defaultAgeSignalApi() {
+  switch (defaultTargetPlatform) {
+    case TargetPlatform.android:
+      return const AndroidAgeSignalApi();
+    case TargetPlatform.iOS:
+      return const DeclaredAgeRangeApi();
+    default:
+      return const DeclaredAgeRangeApi();
+  }
 }
 
 /// Process-local memory of the last age-signal error day.

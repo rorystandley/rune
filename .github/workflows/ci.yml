@@ -4,8 +4,10 @@ name: ci
 # security-critical code lives in packages/notes_core (pure Dart), so its
 # crypto/storage tests run under plain `dart test` with no device or emulator;
 # the app tests run under `flutter test`. This is the public signal behind the
-# security claims: the encryption tests pass on every commit. No platform
-# toolchain (Xcode/Android SDK) is needed to analyze or test.
+# security claims: the encryption tests pass on every commit.
+# The android-flavors job additionally builds the Play app bundle and the
+# F-Droid APK, then fails if the F-Droid APK defines any
+# com.google.android.play class.
 on:
   push:
     branches: ["main"]
@@ -87,3 +89,58 @@ jobs:
       - name: App — test
         working-directory: app
         run: flutter test
+
+  android-flavors:
+    name: android flavors
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: "28.2.13676358"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Set up Java (Android)
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Pin the Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" >/dev/null
+          echo "installed NDK $NDK_VERSION"
+
+      - name: App — enforce lockfile
+        working-directory: app
+        run: flutter pub get --enforce-lockfile
+
+      - name: App — get dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Play app bundle
+        working-directory: app
+        run: flutter build appbundle --flavor play
+
+      - name: Build F-Droid APK
+        working-directory: app
+        run: flutter build apk --flavor fdroid
+
+      - name: F-Droid APK has no Play classes
+        run: |
+          APK="app/build/app/outputs/flutter-apk/app-fdroid-release.apk"
+          if [ ! -f "$APK" ]; then
+            APK="app/build/app/outputs/apk/fdroid/release/app-fdroid-release.apk"
+          fi
+          tool/ci/check_fdroid_no_play_classes.sh "$APK"
+
