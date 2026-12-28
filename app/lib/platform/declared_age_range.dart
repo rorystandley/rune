@@ -121,8 +121,9 @@ String _sanitizeErrorCode(String code) {
 
 /// Dart wrapper around the iOS Declared Age Range method channel.
 ///
-/// This type is not used during launch or unlock. Call it from tests or
-/// [debugRequestDeclaredAgeRange] only.
+/// Launch and the unlock path do not call this type. After the vault is
+/// created or unlocked, [AgeSignalFlow] may call it without blocking access
+/// to notes. Tests and [debugRequestDeclaredAgeRange] may also call it.
 class DeclaredAgeRangeBridge {
   const DeclaredAgeRangeBridge({this.channel});
 
