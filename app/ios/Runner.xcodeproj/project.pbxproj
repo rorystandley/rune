@@ -694,6 +694,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-force_load",
+					"$(PROJECT_DIR)/../build/whisper/ios/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)/librune_whisper.a",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = co.rorystandley.rune;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
