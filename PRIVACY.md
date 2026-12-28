@@ -30,7 +30,7 @@ Plain English. No lawyer-speak, no weasel words.
 
 Some platforms can show a system age-sharing prompt. Where Rune asks, it asks
 once, throws the answer away, and never changes what the app does based on
-age. Declining changes nothing in the app.
+age.
 
 Nothing about age is ever stored, logged, or sent anywhere. Declining changes
 nothing in the app.
