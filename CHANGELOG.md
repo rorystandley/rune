@@ -6,6 +6,8 @@ All notable changes to Rune are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.9] - 2027-01-01
+
 ### Added
 
 - After vault create or unlock, Rune may ask once for an age signal and
@@ -256,7 +258,8 @@ export behind an explicit warning), and local voice-note recording. Fully
 offline — no network, no telemetry, no accounts. On-device transcription
 shipped as a clearly-labelled stub. Not yet audited.
 
-[Unreleased]: https://github.com/rorystandley/rune/compare/v0.5.8...HEAD
+[Unreleased]: https://github.com/rorystandley/rune/compare/v0.5.9...HEAD
+[0.5.9]: https://github.com/rorystandley/rune/compare/v0.5.8...v0.5.9
 [0.5.8]: https://github.com/rorystandley/rune/compare/v0.5.7...v0.5.8
 [0.5.7]: https://github.com/rorystandley/rune/compare/v0.5.6...v0.5.7
 [0.5.6]: https://github.com/rorystandley/rune/compare/v0.5.5...v0.5.6

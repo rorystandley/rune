@@ -1,0 +1,3 @@
+On iPhone, where the law requires it, and in the Google Play version, Rune may ask once for your age range after you unlock. The answer is thrown away and nothing changes in the app. The F-Droid and GitHub versions don't ask.
+
+Your notes still never leave your device. No telemetry, no accounts. Not yet audited.
